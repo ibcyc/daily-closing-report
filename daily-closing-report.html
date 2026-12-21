@@ -73,6 +73,14 @@
       font-weight: 720;
       letter-spacing: .035em;
     }
+    .offline-download {
+      margin-inline-start: auto;
+      color: var(--accent);
+      text-underline-offset: 3px;
+      font-size: 13px;
+      font-weight: 660;
+      white-space: nowrap;
+    }
     main.shell { padding-block: 28px 56px; }
     .controls {
       padding: 22px 24px 24px;
@@ -414,6 +422,7 @@
       <div class="shell">
         <span class="brand" aria-hidden="true"><span class="brand-icon"></span></span>
         <h1>每日結款日報表</h1>
+        <a class="offline-download" id="offline-download" href="daily-closing-report.html" download hidden>下載離線版</a>
       </div>
     </header>
 
@@ -581,6 +590,8 @@
     const rocOffset = 1911;
     const dayMs = 24 * 60 * 60 * 1000;
     const a4WidthPx = 210 * 96 / 25.4;
+
+    get("offline-download").hidden = !["https:", "http:"].includes(location.protocol);
 
     let mode = "month";
     let firstDay = 0;
