@@ -297,8 +297,8 @@
     .sheet-title {
       margin: 0;
       text-align: center;
-      line-height: 18mm;
-      font-size: 38pt;
+      line-height: 14mm;
+      font-size: 27pt;
       letter-spacing: .16em;
       text-indent: .16em;
       font-weight: 740;
@@ -309,9 +309,10 @@
       justify-content: center;
       gap: 8mm;
       margin: 1mm 0 5mm;
-      min-height: 11mm;
-      font-size: 19pt;
-      font-weight: 650;
+      min-height: 15mm;
+      font-size: 30pt;
+      font-weight: 740;
+      white-space: nowrap;
     }
     .sheet table { width: 100%; border-collapse: collapse; table-layout: fixed; }
     .accounting { text-align: left; }
@@ -524,7 +525,7 @@
 
       <table class="accounting" aria-label="結款金額">
         <colgroup><col><col><col></colgroup>
-        <thead><tr><th scope="col">編號</th><th scope="col">會計科目</th><th scope="col">金額</th></tr></thead>
+        <thead><tr><th scope="col">類別</th><th scope="col">會計科目</th><th scope="col">金額</th></tr></thead>
         <tbody>
           <tr><td>A.</td><td>預備金</td><td><span class="write-line">$</span></td></tr>
           <tr><td>B.</td><td>營業額</td><td><span class="write-line">$</span></td></tr>
@@ -556,8 +557,8 @@
         </tbody>
       </table>
 
-      <section class="cash-count" aria-label="現金面額統計">
-        <h4>現金面額統計</h4>
+      <section class="cash-count" aria-label="預備金面額">
+        <h4>預備金面額</h4>
         <table class="denominations" aria-label="各面額的數量與小計">
           <colgroup><col><col span="6"></colgroup>
           <thead><tr><th scope="col">面額（元）</th><th scope="col">500</th><th scope="col">100</th><th scope="col">50</th><th scope="col">10</th><th scope="col">5</th><th scope="col">1</th></tr></thead>

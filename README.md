@@ -1,6 +1,6 @@
 # 每日結款日報表
 
-選擇月份或日期範圍，便可產生每天一張的 A4 結款表，預先填好民國日期與星期。表單底部附有現金面額統計，留白供手寫數量和小計。
+選擇月份或日期範圍，便可產生每天一張的 A4 結款表，預先填好民國日期與星期。表單底部有預備金面額表格，留白供手寫數量和小計。
 
 [開啟線上報表](https://ibcyc.com/daily-closing-report/) · [下載離線 HTML](https://github.com/ibcyc/daily-closing-report/releases/latest/download/daily-closing-report.html)
 
