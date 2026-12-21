@@ -1,0 +1,742 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>每日結款日報表</title>
+  <style>
+    :root {
+      --app-font: "Inter", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+      --ink: #202c28;
+      --muted: #52635c;
+      --accent: #164f3d;
+      --accent-deep: #103c2e;
+      --accent-light: #e7f0e9;
+      --line: #dce3de;
+      --paper-ink: #151515;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #eff2ee;
+      color: var(--ink);
+      font: 15px/1.5 var(--app-font);
+    }
+    [hidden] { display: none !important; }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    button:disabled { cursor: default; }
+    :focus-visible { outline: 3px solid #45896d; outline-offset: 3px; }
+
+    .shell { width: min(1080px, calc(100% - 64px)); margin-inline: auto; }
+    .topbar {
+      background: #fdfefd;
+      border-bottom: 1px solid var(--line);
+    }
+    .topbar .shell {
+      min-height: 70px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #fff;
+    }
+    .brand-icon {
+      position: relative;
+      width: 15px;
+      height: 19px;
+      border: 1.5px solid currentColor;
+      border-radius: 2.5px;
+    }
+    .brand-icon::after {
+      content: "";
+      position: absolute;
+      width: 7px;
+      height: 1.5px;
+      top: 5px;
+      left: 2.5px;
+      background: currentColor;
+      box-shadow: 0 4px currentColor;
+    }
+    .topbar h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 720;
+      letter-spacing: .035em;
+    }
+    main.shell { padding-block: 28px 56px; }
+    .controls {
+      padding: 22px 24px 24px;
+      border-radius: 15px;
+      border: 1px solid var(--line);
+      background: #fff;
+      box-shadow: 0 2px 4px #243e2f07;
+    }
+    .controls-top, .range-row, .preview-toolbar, .print-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .controls-top { margin-bottom: 18px; }
+    h2 {
+      font-size: 17px;
+      line-height: 1.35;
+      margin: 0;
+      font-weight: 720;
+      letter-spacing: .025em;
+    }
+    .range-switch {
+      display: inline-flex;
+      gap: 3px;
+      background: #eef2ee;
+      border: 1px solid #e7ece7;
+      border-radius: 9px;
+      padding: 3px;
+    }
+    .range-switch button {
+      padding: 5px 13px;
+      border-radius: 6px;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 660;
+      white-space: nowrap;
+    }
+    .range-switch button:hover { color: var(--accent); }
+    .range-switch button[aria-pressed="true"] {
+      color: var(--accent);
+      background: #fff;
+      box-shadow: 0 1px 3px #243e2f16;
+    }
+    .range-row { align-items: end; }
+    .range-fields {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 156px));
+      gap: 12px;
+      flex: 1 1 324px;
+    }
+    .range-fields.days {
+      grid-template-columns: repeat(2, minmax(0, 228px));
+      flex-basis: 468px;
+    }
+    .date-field {
+      border: 0;
+      margin: 0;
+      padding: 0;
+    }
+    .date-field legend { padding: 0; }
+    .date-parts {
+      display: grid;
+      grid-template-columns: minmax(75px, 1.1fr) repeat(2, minmax(60px, 1fr));
+      gap: 5px;
+    }
+    .field { min-width: 0; }
+    .field label, .date-field legend {
+      display: block;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 650;
+      margin-bottom: 5px;
+    }
+    .field input, .field select, .page-entry {
+      width: 100%;
+      min-width: 0;
+      border: 1px solid #cdd8d0;
+      border-radius: 8px;
+      background: #fff;
+      color: var(--ink);
+    }
+    .field input, .field select {
+      height: 44px;
+      padding: 0 11px;
+      font-size: 16px;
+    }
+    .year-field { position: relative; }
+    .year-field input { padding-right: 28px; }
+    .year-field span {
+      position: absolute;
+      inset: 0 11px 0 auto;
+      display: flex;
+      align-items: center;
+      pointer-events: none;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .date-parts select { padding-inline: 5px 0; }
+    .year-field input::-webkit-inner-spin-button,
+    .page-entry::-webkit-inner-spin-button { appearance: none; }
+    .year-field input, .page-entry { appearance: textfield; }
+    .print-actions { justify-content: end; gap: 18px; flex: 0 0 auto; }
+    .paper-status { text-align: right; min-width: 0; }
+    .paper-count { display: block; font-weight: 680; font-size: 15px; }
+    .paper-format { display: block; font-size: 12px; color: var(--muted); }
+    .print-button {
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      border: 1px solid transparent;
+      border-radius: 9px;
+      background: var(--accent);
+      color: #fff;
+      padding: 0 18px;
+      font-weight: 690;
+      white-space: nowrap;
+    }
+    .print-button:hover:not(:disabled) { background: var(--accent-deep); }
+    .print-button:disabled { opacity: .48; }
+    .print-icon {
+      display: inline-block;
+      width: 16px;
+      height: 11px;
+      border: 1.5px solid currentColor;
+      border-radius: 3px;
+      position: relative;
+    }
+    .print-icon::before, .print-icon::after {
+      content: "";
+      position: absolute;
+      width: 10px;
+      left: 1.5px;
+      border: 1.5px solid currentColor;
+      background: var(--accent);
+    }
+    .print-icon::before { height: 5px; top: -5px; border-radius: 2px 2px 0 0; }
+    .print-icon::after { height: 6px; bottom: -4px; border-radius: 0 0 2px 2px; }
+    .print-button:hover:not(:disabled) .print-icon::before,
+    .print-button:hover:not(:disabled) .print-icon::after { background: var(--accent-deep); }
+    .error { margin: 12px 0 0; color: #a03731; font-size: 14px; }
+
+    .preview { margin-top: 26px; }
+    .preview-toolbar { margin-bottom: 13px; }
+    .preview-heading { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+    .preview-range { font-size: 13px; color: var(--muted); }
+    .pager {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      flex: 0 0 auto;
+      color: var(--muted);
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .page-entry { width: 53px; height: 33px; padding: 0 4px; text-align: center; }
+    .page-step {
+      border: 1px solid #cdd8d0;
+      border-radius: 8px;
+      width: 34px;
+      height: 33px;
+      display: grid;
+      place-items: center;
+      background: #fff;
+      color: var(--accent);
+    }
+    .page-step:hover:not(:disabled) { background: var(--accent-light); }
+    .page-step:disabled { opacity: .45; }
+    .chevron {
+      width: 7px;
+      height: 7px;
+      border: solid currentColor;
+      border-width: 1.5px 1.5px 0 0;
+      transform: translateX(-1px) rotate(45deg);
+    }
+    .previous .chevron { transform: translateX(1px) rotate(-135deg); }
+    .preview-area {
+      background: #e5eae5;
+      padding: 25px;
+      border: 1px solid #d9e1da;
+      border-radius: 13px;
+    }
+    .paper-frame {
+      position: relative;
+      margin-inline: auto;
+      width: min(100%, 690px);
+      aspect-ratio: 210 / 297;
+      background: #fff;
+      box-shadow: 0 2px 4px #142d2020, 0 12px 35px #20382b11;
+      overflow: hidden;
+    }
+    .paper-frame .sheet {
+      position: absolute;
+      inset: 0 auto auto 0;
+      transform-origin: top left;
+      transform: scale(var(--preview-scale, .65));
+    }
+    .print-pages { display: none; }
+
+    .sheet {
+      width: 210mm;
+      height: 297mm;
+      background: #fff;
+      color: var(--paper-ink);
+      padding: 12mm 14mm;
+      font: 11pt/1.25 "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+    .sheet-title {
+      margin: 0;
+      text-align: center;
+      line-height: 13mm;
+      font-size: 26pt;
+      letter-spacing: .18em;
+      text-indent: .18em;
+      font-weight: 740;
+    }
+    .sheet-date {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8mm;
+      margin: 1mm 0 5mm;
+      min-height: 9mm;
+      font-size: 15pt;
+      font-weight: 650;
+    }
+    .sheet table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+    .accounting { text-align: left; }
+    .accounting col:nth-child(1) { width: 16%; }
+    .accounting col:nth-child(2) { width: 33%; }
+    .accounting thead th {
+      height: 7mm;
+      border-bottom: .35mm solid #333;
+      font-size: 10.5pt;
+      font-weight: 650;
+    }
+    .accounting th, .accounting td { padding: 0 2mm; }
+    .accounting tbody td { height: 9.6mm; }
+    .accounting tbody td:first-child { font-weight: 700; }
+    .write-line {
+      display: flex;
+      align-items: end;
+      gap: 1.4mm;
+      min-height: 6mm;
+      line-height: 1;
+      font-weight: 650;
+    }
+    .write-line::after {
+      content: "";
+      border-bottom: .22mm solid #262626;
+      flex: 1 1 0;
+    }
+    .details { margin-top: 5mm; text-align: center; }
+    .details col:nth-child(1) { width: 24%; }
+    .details col:nth-child(2) { width: 34%; }
+    .details col:nth-child(3) { width: 20%; }
+    .details th, .details td,
+    .denominations th, .denominations td { border: .24mm solid #454545; }
+    .details th { height: 8.5mm; font-weight: 650; }
+    .details td { height: 10.2mm; }
+    .cash-totals {
+      margin-top: 4mm;
+      text-align: left;
+    }
+    .cash-totals th { width: 27%; white-space: nowrap; font-weight: 650; }
+    .cash-totals th span { display: inline-block; width: 9mm; font-weight: 700; }
+    .cash-totals th, .cash-totals td { padding: 0 2mm; height: 9mm; }
+    .cash-count {
+      margin-top: 7.5mm;
+      padding-top: 4mm;
+      border-top: .25mm solid #454545;
+    }
+    .cash-count h4 {
+      margin: 0 0 2mm;
+      font-weight: 700;
+      font-size: 11.5pt;
+      text-align: center;
+    }
+    .denominations { font-size: 9.5pt; text-align: center; }
+    .denominations col:first-child { width: 15%; }
+    .denominations th { font-weight: 650; }
+    .denominations th, .denominations td { height: 8.5mm; padding: 0 1mm; }
+    .denominations thead th { height: 6mm; }
+    @media (max-width: 800px) {
+      .shell { width: min(1080px, calc(100% - 36px)); }
+      .controls { padding: 18px; }
+      .range-row { flex-wrap: wrap; row-gap: 15px; }
+      .range-fields, .range-fields.days { flex-basis: 100%; }
+      .print-actions {
+        width: 100%;
+        justify-content: space-between;
+        border-top: 1px solid #eaf0eb;
+        padding-top: 12px;
+      }
+      .paper-status { text-align: left; }
+      .preview-area { padding: 16px; }
+    }
+    @media (max-width: 560px) {
+      .range-fields.days { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 450px) {
+      main.shell { padding-block: 16px 32px; }
+      .topbar .shell { min-height: 60px; }
+      .topbar h1 { font-size: 18px; }
+      .brand { width: 33px; height: 33px; }
+      .range-fields:not(.days) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .field input, .field select { padding-left: 7px; }
+      .preview { margin-top: 20px; }
+      .preview-toolbar { gap: 8px; }
+      .preview-heading { gap: 3px 10px; }
+      .preview-range { font-size: 12px; }
+      .preview-area { padding: 9px; }
+    }
+
+    @page { size: A4 portrait; margin: 0; }
+    @media print {
+      html, body { margin: 0; padding: 0; background: #fff; }
+      .screen-app { display: none !important; }
+      .print-pages { display: block; }
+      .print-pages .sheet {
+        width: 100%;
+        height: 296mm;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+      .print-pages .sheet + .sheet { break-before: page; page-break-before: always; }
+    }
+  </style>
+</head>
+<body>
+  <div class="screen-app">
+    <header class="topbar">
+      <div class="shell">
+        <span class="brand" aria-hidden="true"><span class="brand-icon"></span></span>
+        <h1>每日結款日報表</h1>
+      </div>
+    </header>
+
+    <main class="shell">
+      <section class="controls" aria-labelledby="range-title">
+        <div class="controls-top">
+          <h2 id="range-title">列印範圍</h2>
+          <div class="range-switch" role="group" aria-label="日期選擇方式">
+            <button type="button" id="month-mode" aria-pressed="true" aria-controls="month-fields">整月</button>
+            <button type="button" id="days-mode" aria-pressed="false" aria-controls="day-fields">自訂日期</button>
+          </div>
+        </div>
+
+        <div class="range-row">
+          <div class="range-fields" id="month-fields">
+            <div class="field">
+              <label for="year">民國年</label>
+              <div class="year-field">
+                <input type="number" id="year" min="1" max="8088" step="1" inputmode="numeric" required>
+                <span aria-hidden="true">年</span>
+              </div>
+            </div>
+            <div class="field">
+              <label for="month">月份</label>
+              <select id="month"></select>
+            </div>
+          </div>
+          <div class="range-fields days" id="day-fields" hidden>
+            <fieldset class="field date-field">
+              <legend>開始日期（民國）</legend>
+              <div class="date-parts">
+                <div class="year-field">
+                  <input type="number" id="start-year" min="1" max="8088" step="1" inputmode="numeric" aria-label="開始日期的民國年" required>
+                  <span aria-hidden="true">年</span>
+                </div>
+                <select id="start-month" aria-label="開始月份"></select>
+                <select id="start-day" aria-label="開始日"></select>
+              </div>
+            </fieldset>
+            <fieldset class="field date-field">
+              <legend>結束日期（民國）</legend>
+              <div class="date-parts">
+                <div class="year-field">
+                  <input type="number" id="end-year" min="1" max="8088" step="1" inputmode="numeric" aria-label="結束日期的民國年" required>
+                  <span aria-hidden="true">年</span>
+                </div>
+                <select id="end-month" aria-label="結束月份"></select>
+                <select id="end-day" aria-label="結束日"></select>
+              </div>
+            </fieldset>
+          </div>
+
+          <div class="print-actions">
+            <div class="paper-status" role="status">
+              <strong class="paper-count" id="paper-count"></strong>
+              <span class="paper-format">A4 直式・單面列印</span>
+            </div>
+            <button class="print-button" type="button" id="print" disabled>
+              <span class="print-icon" aria-hidden="true"></span>列印全部
+            </button>
+          </div>
+        </div>
+        <p class="error" id="range-error" role="alert" hidden></p>
+      </section>
+
+      <section class="preview" aria-labelledby="preview-title" id="preview">
+        <div class="preview-toolbar">
+          <div class="preview-heading">
+            <h2 id="preview-title">列印預覽</h2>
+            <span class="preview-range" id="preview-range"></span>
+          </div>
+          <div class="pager" role="group" aria-label="預覽頁面">
+            <button type="button" class="page-step previous" id="previous" aria-label="上一頁">
+              <span class="chevron" aria-hidden="true"></span>
+            </button>
+            <input class="page-entry" id="page-number" type="number" min="1" step="1" inputmode="numeric" aria-label="跳至頁碼" aria-describedby="page-total">
+            <span id="page-total"></span>
+            <button type="button" class="page-step" id="next" aria-label="下一頁">
+              <span class="chevron" aria-hidden="true"></span>
+            </button>
+          </div>
+        </div>
+        <div class="preview-area">
+          <div class="paper-frame" id="paper-frame"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="print-pages" id="print-pages" aria-hidden="true"></div>
+
+  <template id="report">
+    <article class="sheet" aria-label="每日結款日報表">
+      <h3 class="sheet-title">每日結款日報表</h3>
+      <p class="sheet-date">
+        <span>民國 <span data-date="year"></span>年<span data-date="month"></span>月<span data-date="day"></span>日</span>
+        <span>星期<span data-date="weekday"></span></span>
+      </p>
+
+      <table class="accounting" aria-label="結款金額">
+        <colgroup><col><col><col></colgroup>
+        <thead><tr><th scope="col">編號</th><th scope="col">會計科目</th><th scope="col">金額</th></tr></thead>
+        <tbody>
+          <tr><td>A.</td><td>預備金</td><td><span class="write-line">$</span></td></tr>
+          <tr><td>B.</td><td>營業額</td><td><span class="write-line">$</span></td></tr>
+          <tr><td>C.</td><td>信用卡</td><td><span class="write-line">$</span></td></tr>
+          <tr><td>D.</td><td>LINE PAY</td><td><span class="write-line">$</span></td></tr>
+          <tr><td>E.</td><td>支出總額</td><td><span class="write-line">$</span></td></tr>
+          <tr><td>F.</td><td>收入總額</td><td><span class="write-line">$</span></td></tr>
+        </tbody>
+      </table>
+
+      <table class="details" aria-label="明細">
+        <colgroup><col><col><col><col></colgroup>
+        <thead><tr><th scope="col">會計科目</th><th scope="col">摘要</th><th scope="col">金額</th><th scope="col">簽領人</th></tr></thead>
+        <tbody>
+          <tr><td></td><td></td><td></td><td></td></tr>
+          <tr><td></td><td></td><td></td><td></td></tr>
+          <tr><td></td><td></td><td></td><td></td></tr>
+          <tr><td></td><td></td><td></td><td></td></tr>
+          <tr><td></td><td></td><td></td><td></td></tr>
+          <tr><td></td><td></td><td></td><td></td></tr>
+          <tr><td></td><td></td><td></td><td></td></tr>
+        </tbody>
+      </table>
+
+      <table class="cash-totals" aria-label="現金總額及盤盈">
+        <tbody>
+          <tr><th scope="row"><span>G.</span>現金總額</th><td><span class="write-line">$</span></td><td><span class="write-line">$</span></td><td><span class="write-line">$</span></td><td><span class="write-line">$</span></td></tr>
+          <tr><th scope="row"><span>H.</span>現金盤盈</th><td><span class="write-line">$</span></td><td><span class="write-line">$</span></td><td><span class="write-line">$</span></td><td><span class="write-line">$</span></td></tr>
+        </tbody>
+      </table>
+
+      <section class="cash-count" aria-label="現金面額統計">
+        <h4>現金面額統計</h4>
+        <table class="denominations" aria-label="各面額的數量與小計">
+          <colgroup><col><col span="6"></colgroup>
+          <thead><tr><th scope="col">面額（元）</th><th scope="col">500</th><th scope="col">100</th><th scope="col">50</th><th scope="col">10</th><th scope="col">5</th><th scope="col">1</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">數量</th><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr><th scope="row">小計</th><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+          </tbody>
+        </table>
+      </section>
+    </article>
+  </template>
+
+  <script>
+    "use strict";
+
+    const get = id => document.getElementById(id);
+    const year = get("year");
+    const month = get("month");
+    const start = { year: get("start-year"), month: get("start-month"), day: get("start-day") };
+    const end = { year: get("end-year"), month: get("end-month"), day: get("end-day") };
+    const monthMode = get("month-mode");
+    const daysMode = get("days-mode");
+    const preview = get("preview");
+    const paperFrame = get("paper-frame");
+    const pageNumber = get("page-number");
+    const printButton = get("print");
+    const printPages = get("print-pages");
+    const report = get("report");
+    const weekdays = ["日", "一", "二", "三", "四", "五", "六"];
+    const rocOffset = 1911;
+    const dayMs = 24 * 60 * 60 * 1000;
+    const a4WidthPx = 210 * 96 / 25.4;
+
+    let mode = "month";
+    let firstDay = 0;
+    let pageCount = 0;
+    let activePage = 1;
+
+    for (const select of [month, start.month, end.month]) fillOptions(select, 12, "月");
+    for (const select of [start.day, end.day]) fillOptions(select, 31, "日");
+    const today = new Date();
+    year.value = today.getFullYear() - rocOffset;
+    month.value = today.getMonth() + 1;
+
+    function fillOptions(select, count, unit) {
+      for (let index = 1; index <= count; index++) {
+        select.add(new Option(index + " " + unit, index));
+      }
+    }
+
+    function readDate(fields) {
+      if (!fields.year.validity.valid) return NaN;
+      const monthIndex = Number(fields.month.value) - 1;
+      const day = Date.UTC(fields.year.valueAsNumber + rocOffset, monthIndex, Number(fields.day.value));
+      return new Date(day).getUTCMonth() === monthIndex ? day : NaN;
+    }
+
+    function writeDate(fields, day) {
+      const date = new Date(day);
+      fields.year.value = date.getUTCFullYear() - rocOffset;
+      fields.month.value = date.getUTCMonth() + 1;
+      fields.day.value = date.getUTCDate();
+    }
+
+    function setMode(nextMode) {
+      if (mode === nextMode) return;
+
+      if (nextMode === "days" && pageCount) {
+        writeDate(start, firstDay);
+        writeDate(end, firstDay + (pageCount - 1) * dayMs);
+      }
+      if (nextMode === "month") {
+        const startDay = readDate(start);
+        if (Number.isFinite(startDay)) {
+          const date = new Date(startDay);
+          year.value = date.getUTCFullYear() - rocOffset;
+          month.value = date.getUTCMonth() + 1;
+        }
+      }
+      mode = nextMode;
+      const wholeMonth = mode === "month";
+      monthMode.setAttribute("aria-pressed", wholeMonth);
+      daysMode.setAttribute("aria-pressed", !wholeMonth);
+      get("month-fields").hidden = !wholeMonth;
+      get("day-fields").hidden = wholeMonth;
+      updateRange();
+    }
+
+    function updateRange() {
+      activePage = 1;
+      pageCount = 0;
+      let message = "";
+      let lastDay;
+
+      if (mode === "month") {
+        if (year.validity.valid) {
+          const yearValue = year.valueAsNumber + rocOffset;
+          const monthValue = Number(month.value);
+          firstDay = Date.UTC(yearValue, monthValue - 1, 1);
+          lastDay = Date.UTC(yearValue, monthValue, 0);
+        } else {
+          message = "請輸入有效的民國年。";
+        }
+      } else {
+        firstDay = readDate(start);
+        lastDay = readDate(end);
+        if (!Number.isFinite(firstDay) || !Number.isFinite(lastDay)) {
+          message = "請選擇有效的開始與結束日期。";
+        } else if (firstDay > lastDay) {
+          message = "結束日期須與開始日期相同或更晚。";
+        }
+      }
+
+      const rangeError = get("range-error");
+      rangeError.textContent = message;
+      rangeError.hidden = !message;
+      printButton.disabled = Boolean(message);
+      preview.hidden = Boolean(message);
+
+      if (message) {
+        get("paper-count").textContent = "請確認日期範圍";
+        return;
+      }
+
+      pageCount = (lastDay - firstDay) / dayMs + 1;
+      const first = new Date(firstDay);
+      const last = new Date(lastDay);
+      const dateLabel = date => (date.getUTCFullYear() - rocOffset) + "/" + (date.getUTCMonth() + 1) + "/" + date.getUTCDate();
+      const span = pageCount === 1 ? dateLabel(first) : dateLabel(first) + " – " + dateLabel(last);
+      get("preview-range").textContent = "民國 " + span;
+      get("paper-count").textContent = "共 " + pageCount + " 頁，請準備 " + pageCount + " 張紙";
+      get("page-total").textContent = "/ " + pageCount + " 頁";
+      pageNumber.max = pageCount;
+      showPage(1);
+    }
+
+    function makeReport(day) {
+      const date = new Date(day);
+      const sheet = report.content.firstElementChild.cloneNode(true);
+      sheet.querySelector('[data-date="year"]').textContent = date.getUTCFullYear() - rocOffset;
+      sheet.querySelector('[data-date="month"]').textContent = date.getUTCMonth() + 1;
+      sheet.querySelector('[data-date="day"]').textContent = date.getUTCDate();
+      sheet.querySelector('[data-date="weekday"]').textContent = weekdays[date.getUTCDay()];
+      return sheet;
+    }
+
+    function showPage(requestedPage) {
+      if (!pageCount) return;
+      activePage = Number.isInteger(requestedPage)
+        ? Math.min(pageCount, Math.max(1, requestedPage))
+        : activePage;
+      pageNumber.value = activePage;
+      get("previous").disabled = activePage === 1;
+      get("next").disabled = activePage === pageCount;
+      paperFrame.replaceChildren(makeReport(firstDay + (activePage - 1) * dayMs));
+    }
+
+    function preparePrint() {
+      const batch = document.createDocumentFragment();
+      for (let index = 0; index < pageCount; index++) {
+        batch.append(makeReport(firstDay + index * dayMs));
+      }
+      printPages.replaceChildren(batch);
+    }
+
+    const paperObserver = new ResizeObserver(([entry]) => {
+      paperFrame.style.setProperty("--preview-scale", entry.contentRect.width / a4WidthPx);
+    });
+    paperObserver.observe(paperFrame);
+
+    monthMode.addEventListener("click", () => setMode("month"));
+    daysMode.addEventListener("click", () => setMode("days"));
+    for (const field of [year, month, ...Object.values(start), ...Object.values(end)]) {
+      field.addEventListener("input", updateRange);
+    }
+    get("previous").addEventListener("click", () => showPage(activePage - 1));
+    get("next").addEventListener("click", () => showPage(activePage + 1));
+    pageNumber.addEventListener("change", () => showPage(pageNumber.valueAsNumber));
+    pageNumber.addEventListener("keydown", event => {
+      if (event.key === "Enter") showPage(pageNumber.valueAsNumber);
+    });
+
+    window.addEventListener("beforeprint", preparePrint);
+    window.addEventListener("afterprint", () => printPages.replaceChildren());
+    printButton.addEventListener("click", () => {
+      if (pageCount) window.print();
+    });
+    updateRange();
+  </script>
+</body>
+</html>
