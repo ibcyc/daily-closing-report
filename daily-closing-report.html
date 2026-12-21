@@ -616,8 +616,11 @@
     for (const select of [month, start.month, end.month]) fillOptions(select, 12, "月");
     for (const select of [start.day, end.day]) fillOptions(select, 31, "日");
     const today = new Date();
-    year.value = today.getFullYear() - rocOffset;
-    month.value = today.getMonth() + 1;
+    const lastDayOfMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate();
+    const monthOffset = lastDayOfMonth - today.getDate() < 5 ? 1 : 0;
+    const defaultMonth = new Date(today.getFullYear(), today.getMonth() + monthOffset, 1);
+    year.value = defaultMonth.getFullYear() - rocOffset;
+    month.value = defaultMonth.getMonth() + 1;
 
     function fillOptions(select, count, unit) {
       for (let index = 1; index <= count; index++) {
