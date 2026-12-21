@@ -356,7 +356,11 @@
     .cash-totals th { width: 27%; white-space: nowrap; font-weight: 650; }
     .cash-totals th span { display: inline-block; width: 9mm; font-weight: 700; }
     .cash-totals th, .cash-totals td { padding: 0 2mm; height: 14.5mm; }
-    .cash-totals .write-line { min-height: 10mm; }
+    .cash-totals .write-line {
+      min-height: 0;
+      line-height: inherit;
+      align-items: baseline;
+    }
     .cash-count {
       margin-top: 6.5mm;
       padding-top: 3mm;
